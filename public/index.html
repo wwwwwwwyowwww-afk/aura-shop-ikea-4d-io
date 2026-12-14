@@ -27,11 +27,19 @@
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     input, textarea { user-select: text; -webkit-user-select: text; touch-action: manipulation; }
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      margin: 0; padding: 0;
+      position: fixed; inset: 0;
+      width: 100%; height: 100%; overflow: hidden;
       background: #090d16; font-family: "Inter", "Noto Sans TC", sans-serif; color: #f8fafc;
       overscroll-behavior: none;
     }
-    #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #game-canvas {
+      position: fixed; inset: 0;
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      touch-action: none;
+    }
     .touch-btn, #ctrl-joystick, [data-ctrl-id]:not(#ctrl-weapon-bar) { touch-action: none; }
     #ctrl-weapon-bar {
       touch-action: pan-x;
@@ -261,20 +269,13 @@
       </div>
     </div>
 
-    <!-- 右上：精簡單一齒輪設定掣 ＋ .io 多人連線按鈕 ＋ 動態擊殺播報 -->
+    <!-- 右上：精簡單一齒輪設定掣 ＋ 動態擊殺播報（.io 多人連線已移至設定面板內） -->
     <div id="top-right-controls" class="flex flex-col items-end gap-1.5 pointer-events-auto">
-      <div class="flex items-center gap-1.5">
-        <button id="btn-open-io" title="開啟 .io 連線大廳與排行榜"
-                class="glass-panel px-3 py-2 rounded-2xl flex items-center gap-1.5 text-emerald-300 border-emerald-400/45 hover:bg-emerald-500/20 shadow-xl transition text-xs font-black">
-          <span id="io-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-          <span id="io-hud-label">.io 單機</span>
-        </button>
-        <button id="btn-open-settings" title="系統設定・第一/三人稱視角・工具箱與鍵位指南"
-                class="glass-panel px-3.5 py-2 rounded-2xl flex items-center gap-1.5 text-slate-100 hover:border-amber-400/70 hover:bg-slate-800/90 shadow-xl transition">
-          <span class="text-lg leading-none">⚙️</span>
-          <span class="text-xs font-black tracking-wide">設定</span>
-        </button>
-      </div>
+      <button id="btn-open-settings" title="系統設定・第一/三人稱視角・.io 連線與鍵位指南"
+              class="glass-panel px-3.5 py-2 rounded-2xl flex items-center gap-1.5 text-slate-100 hover:border-amber-400/70 hover:bg-slate-800/90 shadow-xl transition">
+        <span class="text-lg leading-none">⚙️</span>
+        <span class="text-xs font-black tracking-wide">設定</span>
+      </button>
       <div id="io-mini-board" class="hidden glass-panel rounded-2xl px-2.5 py-1.5 text-[10px] font-black text-slate-200 border-emerald-400/35 min-w-[140px] pointer-events-none"></div>
 
       <!-- CS2 擊殺播報欄（平時空白不阻擋視野） -->
@@ -584,6 +585,10 @@
           <button id="btn-open-backpack" class="glass-panel px-3 py-2 rounded-xl font-black text-emerald-300 border-emerald-400/40 hover:bg-emerald-500/20">🎒 隨身背包 (I)</button>
           <button id="btn-open-loadout-settings" class="glass-panel px-3 py-2 rounded-xl font-black text-orange-300 border-orange-400/40 hover:bg-orange-500/20">🎨 武器膚庫 (V)</button>
           <button id="btn-open-keylayout" class="glass-panel px-3 py-2 rounded-xl font-black text-emerald-300 border-emerald-400/40 hover:bg-emerald-500/20">🎛️ 自訂按鍵（步行＋賽車）</button>
+          <button id="btn-open-io" class="col-span-2 sm:col-span-3 glass-panel px-3 py-2 rounded-xl font-black text-emerald-200 border-emerald-400/45 hover:bg-emerald-500/20 flex items-center justify-center gap-2">
+            <span id="io-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+            <span>🌐 多人連線大廳 & 排行榜（目前：</span><span id="io-hud-label" class="text-amber-300">.io 單機</span><span>）</span>
+          </button>
         </div>
       </div>
 
@@ -8140,9 +8145,7 @@
         ultraQualityMode = !ultraQualityMode;
         renderer.shadowMap.enabled = ultraQualityMode;
         if (sunLight) sunLight.castShadow = ultraQualityMode;
-        renderer.setPixelRatio(ultraQualityMode ? Math.min(window.devicePixelRatio, 2) : 1);
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        composer.setSize(window.innerWidth, window.innerHeight);
+        syncViewportSize(true);
         e.target.textContent = ultraQualityMode ? '🎬 畫質: 4D超清' : '⚡ 畫質: 流暢';
         showToast(ultraQualityMode ? '🎬 已切換至 4D 超清光影模式' : '⚡ 已切換至高速流暢模式（省電高幀率）');
       });
@@ -9069,11 +9072,49 @@
       }
     }
 
+    let lastViewW = 0, lastViewH = 0, lastViewDpr = 0;
+    function syncViewportSize(force = false) {
+      const canvas = renderer?.domElement;
+      if (!renderer || !camera || !canvas) return;
+      const w = Math.max(1, Math.round(canvas.clientWidth || document.documentElement.clientWidth || window.visualViewport?.width || window.innerWidth));
+      const h = Math.max(1, Math.round(canvas.clientHeight || document.documentElement.clientHeight || window.visualViewport?.height || window.innerHeight));
+      const dpr = ultraQualityMode ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+      if (!force && w === lastViewW && h === lastViewH && dpr === lastViewDpr) return;
+      lastViewW = w;
+      lastViewH = h;
+      lastViewDpr = dpr;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(w, h, false);
+      if (composer) {
+        composer.setPixelRatio(dpr);
+        composer.setSize(w, h);
+      }
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, w, h);
+      document.querySelectorAll('[data-ctrl-id]').forEach(el => {
+        const pxL = parseFloat(el.style.left);
+        const pxT = parseFloat(el.style.top);
+        if (!Number.isNaN(pxL) && el.style.left.endsWith('px')) {
+          const maxL = Math.max(8, w - (el.offsetWidth || 64) - 8);
+          el.style.left = `${Math.max(8, Math.min(maxL, pxL))}px`;
+        }
+        if (!Number.isNaN(pxT) && el.style.top.endsWith('px')) {
+          const maxT = Math.max(8, h - (el.offsetHeight || 56) - 8);
+          el.style.top = `${Math.max(8, Math.min(maxT, pxT))}px`;
+        }
+      });
+    }
+
     function init() {
       const canvas = document.getElementById('game-canvas');
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      const initDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const initW = Math.max(1, Math.round(canvas.clientWidth || window.innerWidth));
+      const initH = Math.max(1, Math.round(canvas.clientHeight || window.innerHeight));
+      renderer.setPixelRatio(initDpr);
+      renderer.setSize(initW, initH, false);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -9096,7 +9137,7 @@
       scene.background = new THREE.Color(0xdbe4ee);
       scene.fog = new THREE.FogExp2(0xe2e8f0, 0.00072);
 
-      camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 780);
+      camera = new THREE.PerspectiveCamera(72, initW / initH, 0.1, 780);
       scene.add(camera);
       try {
         const pmrem = new THREE.PMREMGenerator(renderer);
@@ -9134,9 +9175,10 @@
 
       composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
-      bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.06, 0.42, 1.08);
+      bloomPass = new UnrealBloomPass(new THREE.Vector2(initW, initH), 0.06, 0.42, 1.08);
       composer.addPass(bloomPass);
       composer.addPass(new OutputPass());
+      syncViewportSize(true);
 
       initPBRMaterials();
       initPhysicsWorld();
@@ -9167,24 +9209,16 @@
       refreshArmorFX();
       updateCrouchUI();
 
-      window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        composer.setSize(window.innerWidth, window.innerHeight);
-        document.querySelectorAll('[data-ctrl-id]').forEach(el => {
-          const pxL = parseFloat(el.style.left);
-          const pxT = parseFloat(el.style.top);
-          if (!Number.isNaN(pxL) && el.style.left.endsWith('px')) {
-            const maxL = Math.max(8, window.innerWidth - (el.offsetWidth || 64) - 8);
-            el.style.left = `${Math.max(8, Math.min(maxL, pxL))}px`;
-          }
-          if (!Number.isNaN(pxT) && el.style.top.endsWith('px')) {
-            const maxT = Math.max(8, window.innerHeight - (el.offsetHeight || 56) - 8);
-            el.style.top = `${Math.max(8, Math.min(maxT, pxT))}px`;
-          }
-        });
+      const onViewportChange = () => syncViewportSize(true);
+      window.addEventListener('resize', onViewportChange);
+      window.addEventListener('orientationchange', () => {
+        setTimeout(() => syncViewportSize(true), 120);
+        setTimeout(() => syncViewportSize(true), 450);
       });
+      document.addEventListener('fullscreenchange', () => setTimeout(() => syncViewportSize(true), 150));
+      window.visualViewport?.addEventListener('resize', onViewportChange);
+      setTimeout(() => syncViewportSize(true), 200);
+      setTimeout(() => syncViewportSize(true), 700);
 
       let lastTime = performance.now();
       function animate(now) {
@@ -9332,6 +9366,9 @@
         }
 
         drawMinimap();
+        syncViewportSize(false);
+        renderer.setScissorTest(false);
+        renderer.setViewport(0, 0, lastViewW, lastViewH);
         if (ultraQualityMode) composer.render();
         else renderer.render(scene, camera);
       }

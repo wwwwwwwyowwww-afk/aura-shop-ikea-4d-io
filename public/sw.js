@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aura4d-io-v2';
+const CACHE_NAME = 'aura4d-io-v3';
 const STATIC_ASSETS = ['./manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {

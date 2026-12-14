@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#090d16" />
   <meta name="description" content="Aura Shop × 宜家家居 沙田店 × 全民槍戰 4D 旗艦版 — 3D/4D 雙場館漫遊、全民槍戰競技場、法老金字塔極速賽道及 UE5 建設模組。" />
   <title>Aura Shop × IKEA 4D .io — 雙場館多人槍戰賽車</title>
@@ -24,14 +24,17 @@
     }
   </script>
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-    input, textarea { user-select: text; -webkit-user-select: text; touch-action: manipulation; }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    button, a, label { touch-action: manipulation; }
+    input, textarea, select { user-select: text; -webkit-user-select: text; touch-action: manipulation; font-size: 16px !important; }
     html, body {
       margin: 0; padding: 0;
       position: fixed; inset: 0;
       width: 100%; height: 100%; overflow: hidden;
       background: #090d16; font-family: "Inter", "Noto Sans TC", sans-serif; color: #f8fafc;
       overscroll-behavior: none;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
     }
     #game-canvas {
       position: fixed; inset: 0;
@@ -7828,6 +7831,7 @@
       canvas.addEventListener('touchstart', e => {
         ensureAudio();
         if (isAnyModalOpen()) return;
+        e.preventDefault();
         for (const t of e.changedTouches) {
           if (!lookTouch.active) {
             lookTouch.active = true;
@@ -7836,10 +7840,12 @@
             lookTouch.lastY = t.clientY;
           }
         }
-      }, { passive: true });
+      }, { passive: false });
 
       canvas.addEventListener('touchmove', e => {
-        if (!lookTouch.active || isAnyModalOpen()) return;
+        if (isAnyModalOpen()) return;
+        e.preventDefault();
+        if (!lookTouch.active) return;
         for (const t of e.changedTouches) {
           if (t.identifier === lookTouch.id) {
             const dx = t.clientX - lookTouch.lastX;
@@ -7850,15 +7856,42 @@
             player.pitch = Math.max(-1.42, Math.min(1.42, player.pitch - dy * 0.0042 * touchSensitivity));
           }
         }
-      }, { passive: true });
+      }, { passive: false });
 
       const endLookTouch = e => {
+        if (e.type === 'touchend' && !isAnyModalOpen()) e.preventDefault();
         for (const t of e.changedTouches) {
           if (t.identifier === lookTouch.id) { lookTouch.active = false; lookTouch.id = null; }
         }
       };
-      canvas.addEventListener('touchend', endLookTouch, { passive: true });
+      canvas.addEventListener('touchend', endLookTouch, { passive: false });
       canvas.addEventListener('touchcancel', endLookTouch, { passive: true });
+
+      // Block iOS/iPadOS Safari double-tap zoom, trackpad double-click zoom, and pinch zoom
+      // without suppressing synthetic click events on buttons or modal/weapon-bar scrolling.
+      document.addEventListener('dblclick', e => {
+        e.preventDefault();
+      }, { passive: false });
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(evt => {
+        document.addEventListener(evt, e => {
+          e.preventDefault();
+        }, { passive: false });
+      });
+      document.addEventListener('touchmove', e => {
+        if (e.touches && e.touches.length > 1 && !(e.target && e.target.closest && e.target.closest('#ctrl-weapon-bar'))) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+      let lastDocTouchEnd = 0;
+      document.addEventListener('touchend', e => {
+        const now = Date.now();
+        const t = e.target;
+        const isInteractiveControl = t && t.closest && t.closest('button, a, input, textarea, select, label');
+        if (now - lastDocTouchEnd <= 320 && !isInteractiveControl) {
+          e.preventDefault();
+        }
+        lastDocTouchEnd = now;
+      }, { passive: false });
 
       const joyZone = document.getElementById('ctrl-joystick');
       const joyKnob = document.getElementById('joystick-knob');

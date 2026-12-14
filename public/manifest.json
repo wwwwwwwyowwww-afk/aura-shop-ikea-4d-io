@@ -1,0 +1,31 @@
+{
+  "name": "Aura Shop × IKEA 4D .io",
+  "short_name": "Aura4D.io",
+  "description": "3D/4D 雙場館漫遊 × 全民槍戰競技場 × 法老金字塔賽車 — 可離線單機或多人連線對戰",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

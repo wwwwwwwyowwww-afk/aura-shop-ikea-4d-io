@@ -1,0 +1,14 @@
+{
+  "name": "aura-shop-ikea-io",
+  "version": "1.0.0",
+  "description": "Aura Shop × IKEA Shatin × 全民槍戰 4D — Playable PWA Website & Zero-Dependency Real-Time WebSocket .io Multiplayer Server",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test_io_multiplayer.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

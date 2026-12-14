@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <rect x="34" y="34" width="444" height="444" rx="76" fill="none" stroke="#facc15" stroke-width="14"/>
+  <polygon points="256,92 406,256 256,420 106,256" fill="#0058a3" stroke="#facc15" stroke-width="10"/>
+  <circle cx="256" cy="256" r="102" fill="none" stroke="#4ade80" stroke-width="14"/>
+  <line x1="118" y1="256" x2="188" y2="256" stroke="#facc15" stroke-width="14"/>
+  <line x1="324" y1="256" x2="394" y2="256" stroke="#facc15" stroke-width="14"/>
+  <line x1="256" y1="118" x2="256" y2="188" stroke="#facc15" stroke-width="14"/>
+  <line x1="256" y1="324" x2="256" y2="394" stroke="#facc15" stroke-width="14"/>
+  <circle cx="256" cy="256" r="20" fill="#ef4444"/>
+  <rect x="148" y="344" width="216" height="72" rx="20" fill="#090d16" stroke="#facc15" stroke-width="8"/>
+  <text x="256" y="394" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="48" fill="#facc15">4D.io</text>
+</svg>

@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: aura-shop-ikea-4d-io
+    env: node
+    plan: free
+    buildCommand: "echo Zero-dependency Node server ready"
+    startCommand: "node server.mjs"
+    healthCheckPath: /health

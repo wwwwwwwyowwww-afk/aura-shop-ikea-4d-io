@@ -1,5 +1,7 @@
 # Aura Shop × IKEA 4D `.io`
 
+**Play Live (iPad / Phone / Desktop):** https://wwwwwwwyowwww-afk.github.io/aura-shop-ikea-4d-io/
+
 Complete deployable **PWA Website + Zero-Dependency Real-Time WebSocket `.io` Multiplayer Server** built from your latest verified game build.
 
 ## Project Contents
